@@ -25,6 +25,7 @@
 #define SUPERCALL_KPM_NUMS 0x1030
 #define SUPERCALL_KPM_LIST 0x1031
 #define SUPERCALL_KPM_INFO 0x1032
+#define SUPERCALL_KPM_EMBEDDED 0x1033
 
 struct kernel_storage
 {

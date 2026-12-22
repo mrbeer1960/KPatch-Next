@@ -6,6 +6,7 @@
 #include <uapi/asm-generic/errno.h>
 #include <pgtable.h>
 #include <kpmalloc.h>
+#include <preset.h>
 #include <linux/err.h>
 #include <linux/string.h>
 #include <symbol.h>
@@ -413,6 +414,7 @@ long load_module(const void *data, int len, const char *args, const char *event,
     struct module *mod = (struct module *)vmalloc(sizeof(struct module));
     if (!mod) return -ENOMEM;
     memset(mod, 0, sizeof(struct module));
+    mod->embedded = event && !strcmp(event, EXTRA_EVENT_PRE_KERNEL_INIT);
 
     if (args) {
         mod->args = vmalloc(strlen(args) + 1);
@@ -647,9 +649,10 @@ int get_module_info(const char *name, char *out_info, int size)
                       "license=%s\n"
                       "author=%s\n"
                       "description=%s\n"
-                      "args=%s\n",
+                      "args=%s\n"
+                      "embedded=%d\n",
                       mod->info.name, mod->info.version, mod->info.license, mod->info.author, mod->info.description,
-                      mod->args);
+                      mod->args, mod->embedded);
 
     if (sz > 0) out_info[sz - 1] = '\0';
     logkfd("%s", out_info);

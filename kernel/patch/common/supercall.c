@@ -106,6 +106,39 @@ static long call_kpm_list(char *__user names, int len)
     return sz;
 }
 
+struct kpm_embedded_ctx
+{
+    char *buf;
+    int size;
+    int off;
+};
+
+static int collect_kpm_embedded(const patch_extra_item_t *extra, const char *args, const void *data, void *udata)
+{
+    struct kpm_embedded_ctx *ctx = (struct kpm_embedded_ctx *)udata;
+    if (extra->type != EXTRA_TYPE_KPM) return 0;
+    if (ctx->off + 1 >= ctx->size) return 0;
+    int n = snprintf(ctx->buf + ctx->off, ctx->size - ctx->off - 1, "%s\n", extra->name);
+    if (n > 0) {
+        ctx->off += n;
+        if (ctx->off >= ctx->size) ctx->off = ctx->size - 1;
+    }
+    return 0;
+}
+
+static long call_kpm_embedded(char *__user names, int len)
+{
+    if (len <= 0) return -EINVAL;
+    char buf[4096] = { 0 };
+    struct kpm_embedded_ctx ctx = { .buf = buf, .size = sizeof(buf), .off = 0 };
+    on_each_extra_item(collect_kpm_embedded, &ctx);
+    int sz = ctx.off;
+    if (sz > 0 && buf[sz - 1] == '\n') buf[sz - 1] = '\0';
+    if (sz > len) return -ENOBUFS;
+    sz = compat_copy_to_user(names, buf, len);
+    return sz;
+}
+
 static long call_kpm_info(const char *__user uname, char *__user out_info, int out_len)
 {
     if (out_len <= 0) return -EINVAL;
@@ -205,6 +238,8 @@ static long supercall(long cmd, long arg1, long arg2, long arg3, long arg4)
         return call_kpm_list((char *__user)arg1, (int)arg2);
     case SUPERCALL_KPM_INFO:
         return call_kpm_info((const char *__user)arg1, (char *__user)arg2, (int)arg3);
+    case SUPERCALL_KPM_EMBEDDED:
+        return call_kpm_embedded((char *__user)arg1, (int)arg2);
     }
 
     switch (cmd) {

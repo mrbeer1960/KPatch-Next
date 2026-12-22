@@ -36,6 +36,7 @@ struct module
     } info;
 
     char *args, *ctl_args;
+    int embedded;
 
     mod_initcall_t *init;
     mod_ctl0call_t *ctl0;

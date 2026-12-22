@@ -93,6 +93,12 @@ static inline long sc_kpm_info(const char *name, char *buf, int buf_len)
     return syscall(__NR_supercall, NULL, compact_cmd(SUPERCALL_KPM_INFO), name, buf, buf_len);
 }
 
+static inline long sc_kpm_embedded(char *buf, int buf_len)
+{
+    if (!buf || buf_len <= 0) return -EINVAL;
+    return syscall(__NR_supercall, NULL, compact_cmd(SUPERCALL_KPM_EMBEDDED), buf, buf_len);
+}
+
 static inline long sc_bootlog(void)
 {
     return syscall(__NR_supercall, NULL, compact_cmd(SUPERCALL_BOOTLOG));

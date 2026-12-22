@@ -117,12 +117,13 @@ static int collect_kpm_embedded(const patch_extra_item_t *extra, const char *arg
 {
     struct kpm_embedded_ctx *ctx = (struct kpm_embedded_ctx *)udata;
     if (extra->type != EXTRA_TYPE_KPM) return 0;
-    if (ctx->off + 1 >= ctx->size) return 0;
-    int n = snprintf(ctx->buf + ctx->off, ctx->size - ctx->off - 1, "%s\n", extra->name);
-    if (n > 0) {
-        ctx->off += n;
-        if (ctx->off >= ctx->size) ctx->off = ctx->size - 1;
-    }
+    int room = ctx->size - ctx->off - 2;
+    if (room <= 0) return 0;
+    int nlen = strlen(extra->name);
+    if (nlen > room) nlen = room;
+    memcpy(ctx->buf + ctx->off, extra->name, nlen);
+    ctx->off += nlen;
+    ctx->buf[ctx->off++] = '\n';
     return 0;
 }
 

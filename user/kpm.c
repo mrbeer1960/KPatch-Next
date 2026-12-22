@@ -50,6 +50,17 @@ int kpm_list()
     return rc;
 }
 
+int kpm_embedded()
+{
+    char buf[4096] = { 0 };
+    int rc = sc_kpm_embedded(buf, sizeof(buf));
+    if (rc > 0) {
+        fprintf(stdout, "%s", buf);
+        return 0;
+    }
+    return rc;
+}
+
 int kpm_info(const char *name)
 {
     char buf[4096];
@@ -78,6 +89,7 @@ static void usage(int status)
                         "unload <KPM_NAME>              Unload KPatch-Next Module named KPM_NAME.\n"
                         "num                            Get the number of modules that have been loaded.\n"
                         "list                           List names of all loaded modules.\n"
+                        "embedded                       List names of embedded modules in kernel image.\n"
                         "info <KPM_NAME>                Get detailed information about module named KPM_NAME.\n"
                         "");
     }
@@ -102,6 +114,7 @@ int kpm_main(int argc, char **argv)
         { "num", SUPERCALL_KPM_NUMS },
         { "list", SUPERCALL_KPM_LIST },
         { "info", SUPERCALL_KPM_INFO },
+        { "embedded", SUPERCALL_KPM_EMBEDDED },
         { "help", 0 },
     };
 
@@ -138,6 +151,8 @@ int kpm_main(int argc, char **argv)
         return kpm_nums();
     case SUPERCALL_KPM_LIST:
         return kpm_list();
+    case SUPERCALL_KPM_EMBEDDED:
+        return kpm_embedded();
     case SUPERCALL_KPM_INFO:
         if (argc < 3) error(-EINVAL, 0, "module name does not exist");
         name = argv[2];
